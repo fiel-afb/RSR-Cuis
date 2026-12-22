@@ -437,8 +437,8 @@ RsrMessageSendingTest >> testReturnArgument [
 	dt := RsrDateAndTime now.
 	response := client value: dt.
 	self
-		assert: (dt asSeconds * 1000000) rounded
-		equals: (response asSeconds * 1000000) rounded.
+		assert: (RsrDateAndTime microsecondsSinceEpoch: dt)
+		equals: (RsrDateAndTime microsecondsSinceEpoch: response).
 	arguments
 		do:
 			[:each | | result |
