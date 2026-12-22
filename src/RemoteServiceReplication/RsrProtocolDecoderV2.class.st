@@ -30,7 +30,7 @@ RsrProtocolDecoderV2 >> decodeServiceSnapshot: aStream [
 	instVarCount := self decodeControlWord: aStream.
 	templateName := (self decodeReference: aStream) resolve: nil.
 	persona := (self decodeReference: aStream) resolve: nil.
-	slots := OrderedCollection new: instVarCount.
+	slots := OrderedCollection new.
 	instVarCount timesRepeat: [slots add: (self decodeReference: aStream)].
 
 	^RsrServiceSnapshot new
