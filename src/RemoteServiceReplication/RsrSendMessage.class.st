@@ -128,7 +128,7 @@ answerUsing: aResolver [
 				ifTrue: [ex return]
 				ifFalse:
 					[ex exception isResumable
-						ifTrue: [[ex resume: debugResult] ensure: [aMessageSend receiver configureProcess]] "This needs to be a protected call."
+						ifTrue: [[RsrProcessModel resume: ex with: debugResult] ensure: [aMessageSend receiver configureProcess]] "This needs to be a protected call."
 						ifFalse:
 							[aResolver break: (RsrRemoteException from: ex exception).
 							ex return]]]
