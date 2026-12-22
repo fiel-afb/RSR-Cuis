@@ -158,9 +158,10 @@ RsrSpeciesEquality >> testServiceWithUnsupportedObject [
 { #category : 'running' }
 RsrSpeciesEquality >> testSet [
 
+	self assumption: 'nil in a Set is not portable (Cuis Sets cannot hold nil); nil is verified on its own and inside Arrays.'.
 	self
 		verify: Set new;
-		verify: (Set withAll: self basicExamples)
+		verify: (Set withAll: (self basicExamples reject: [:each | each isNil]))
 ]
 
 { #category : 'running' }
