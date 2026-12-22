@@ -28,7 +28,7 @@ using: anEncoder [
 RsrOrderedCollectionReference >> resolve: aConnection [
 
 	| oc |
-	oc := OrderedCollection new: intermediate size.
+	oc := OrderedCollection new.
 	intermediate do: [:each | oc add: (each resolve: aConnection)].
 	^oc
 ]
