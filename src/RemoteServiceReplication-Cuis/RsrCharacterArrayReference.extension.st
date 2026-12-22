@@ -9,6 +9,6 @@ RsrCharacterArrayReference >> convertBytes: aByteArray [
 { #category : '*RemoteServiceReplication-Cuis' }
 RsrCharacterArrayReference class >> convertToBytes: aCharacterArray [
 
-	^aCharacterArray utf8Encoded
+	^aCharacterArray asUtf8Bytes
 
 ]
