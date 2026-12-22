@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:31 -0300
+Subject: [PATCH 04/39] RsrSendMessage>>perform:answerUsing: resume through
+ RsrProcessModel seam
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrSendMessage>>perform:answerUsing: (Core) — replaced: `ex
+resume: debugResult` → `RsrProcessModel resume: ex with: debugResult`. A
+platform seam like upstream's unhandledExceptionClass and fork:named:
+(e2815be): resuming the user's code differs by dialect, and every
+dialect difference of RSR lives in RsrProcessModel. For GemStone and Pharo the seam is `^ex resume: v`, today's behaviour; those extensions are added in a later commit of this branch and were not run here.
+
+Upstream-precedent: e2815be
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/RemoteServiceReplication/RsrSendMessage.class.st | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/RemoteServiceReplication/RsrSendMessage.class.st b/src/RemoteServiceReplication/RsrSendMessage.class.st
+index fcac50c..4890e00 100644
+--- a/src/RemoteServiceReplication/RsrSendMessage.class.st
++++ b/src/RemoteServiceReplication/RsrSendMessage.class.st
+@@ -128,7 +128,7 @@ answerUsing: aResolver [
+ 				ifTrue: [ex return]
+ 				ifFalse:
+ 					[ex exception isResumable
+-						ifTrue: [[ex resume: debugResult] ensure: [aMessageSend receiver configureProcess]] "This needs to be a protected call."
++						ifTrue: [[RsrProcessModel resume: ex with: debugResult] ensure: [aMessageSend receiver configureProcess]] "This needs to be a protected call."
+ 						ifFalse:
+ 							[aResolver break: (RsrRemoteException from: ex exception).
+ 							ex return]]]
+-- 
+2.53.0.windows.1
+

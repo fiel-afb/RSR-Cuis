@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:35 -0300
+Subject: [PATCH 38/39] RsrProtocolCodecTest>>testSet: true and false instead
+ of nil
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrProtocolCodecTest>>testSet — replaced: `Set with: true with: nil` →
+`with: true with: false`; the test proves two immediates in a Set, nil
+has its own case. The original `hack:` comment (order of hashed
+collections) stays. Upstream's contract: tests/expectedTestResults.json
+= 378 tests, 0 failures, 0 errors on GemStone 3.7.3.1 — green on each
+platform; these changes run the same on every platform.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrProtocolCodecTest.class.st                              | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/RemoteServiceReplication-Test/RsrProtocolCodecTest.class.st b/src/RemoteServiceReplication-Test/RsrProtocolCodecTest.class.st
+index bdfa468..9451d89 100644
+--- a/src/RemoteServiceReplication-Test/RsrProtocolCodecTest.class.st
++++ b/src/RemoteServiceReplication-Test/RsrProtocolCodecTest.class.st
+@@ -551,9 +551,10 @@ RsrProtocolCodecTest >> testSet [
+ 	self
+ 		verifyImmediate: set
+ 		encoding: encoding.
++	self assumption: 'nil in a Set is not portable (Cuis Sets cannot hold nil); nil has its own case, so two other immediates are used here.'.
+ 	set := Set
+ 		with: true
+-		with: nil.
++		with: false.
+ 	encoding := self encodeReferenceOf: set.
+ 	result := (self decoder decodeReference: encoding readStream) resolve: self connection.
+ 	self
+-- 
+2.53.0.windows.1
+

@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:31 -0300
+Subject: [PATCH 06/39] RsrProcessModel class>>resume:with: in Pharo-11/12/13
+ and GemStone: `^anUnhandledException resume: aValue`
+
+Today's behaviour of RsrSendMessage>>perform:answerUsing: on those platforms, now behind the
+seam, so that the branch is a complete proposal: Core sends resume:with:. Not run on Pharo or
+GemStone here; the Cuis port only exercises RemoteServiceReplication-Cuis.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrProcessModel.extension.st                           | 7 +++++++
+ .../RsrProcessModel.extension.st                           | 7 +++++++
+ .../RsrProcessModel.extension.st                           | 7 +++++++
+ .../RsrProcessModel.extension.st                           | 7 +++++++
+ 4 files changed, 28 insertions(+)
+
+diff --git a/src/RemoteServiceReplication-GemStone/RsrProcessModel.extension.st b/src/RemoteServiceReplication-GemStone/RsrProcessModel.extension.st
+index d61457c..06f0c74 100644
+--- a/src/RemoteServiceReplication-GemStone/RsrProcessModel.extension.st
++++ b/src/RemoteServiceReplication-GemStone/RsrProcessModel.extension.st
+@@ -22,6 +22,13 @@ RsrProcessModel class >> resetCurrent [
+ 	^ self current: self new
+ ]
+ 
++{ #category : '*remoteservicereplication-gemstone' }
++RsrProcessModel class >> resume: anUnhandledException with: aValue [
++	"Platform seam: return aValue from the user code's original #signal. On this platform the wrapper's #resume: does it (the behaviour RsrSendMessage>>perform:answerUsing: had before the seam)."
++
++	^anUnhandledException resume: aValue
++]
++
+ { #category : '*remoteservicereplication-gemstone' }
+ RsrProcessModel class >> unhandledExceptionClass [
+ 	"Return the class which signals that an unhandled exception has been signaled."
+diff --git a/src/RemoteServiceReplication-Pharo-11/RsrProcessModel.extension.st b/src/RemoteServiceReplication-Pharo-11/RsrProcessModel.extension.st
+index 37f5b97..599f600 100644
+--- a/src/RemoteServiceReplication-Pharo-11/RsrProcessModel.extension.st
++++ b/src/RemoteServiceReplication-Pharo-11/RsrProcessModel.extension.st
+@@ -40,6 +40,13 @@ RsrProcessModel class >> resetCurrent [
+ 	^current := self new
+ ]
+ 
++{ #category : '*RemoteServiceReplication-Pharo-11' }
++RsrProcessModel class >> resume: anUnhandledException with: aValue [
++	"Platform seam: return aValue from the user code's original #signal. On this platform the wrapper's #resume: does it (the behaviour RsrSendMessage>>perform:answerUsing: had before the seam)."
++
++	^anUnhandledException resume: aValue
++]
++
+ { #category : '*RemoteServiceReplication-Pharo-11' }
+ RsrProcessModel class >> unhandledExceptionClass [
+ 	"Returns the Pharo UnhandledError class since this will be signaled automatically by the Exception mechanism. We don't need to use RsrUnhandledException."
+diff --git a/src/RemoteServiceReplication-Pharo-12/RsrProcessModel.extension.st b/src/RemoteServiceReplication-Pharo-12/RsrProcessModel.extension.st
+index c38907e..9a55188 100644
+--- a/src/RemoteServiceReplication-Pharo-12/RsrProcessModel.extension.st
++++ b/src/RemoteServiceReplication-Pharo-12/RsrProcessModel.extension.st
+@@ -40,6 +40,13 @@ RsrProcessModel class >> resetCurrent [
+ 	^current := self new
+ ]
+ 
++{ #category : '*RemoteServiceReplication-Pharo-12' }
++RsrProcessModel class >> resume: anUnhandledException with: aValue [
++	"Platform seam: return aValue from the user code's original #signal. On this platform the wrapper's #resume: does it (the behaviour RsrSendMessage>>perform:answerUsing: had before the seam)."
++
++	^anUnhandledException resume: aValue
++]
++
+ { #category : '*RemoteServiceReplication-Pharo-12' }
+ RsrProcessModel class >> unhandledExceptionClass [
+ 	"Returns the Pharo UnhandledError class since this will be signaled automatically by the Exception mechanism. We don't need to use RsrUnhandledException."
+diff --git a/src/RemoteServiceReplication-Pharo-13/RsrProcessModel.extension.st b/src/RemoteServiceReplication-Pharo-13/RsrProcessModel.extension.st
+index 991e80b..55d2b9e 100644
+--- a/src/RemoteServiceReplication-Pharo-13/RsrProcessModel.extension.st
++++ b/src/RemoteServiceReplication-Pharo-13/RsrProcessModel.extension.st
+@@ -40,6 +40,13 @@ RsrProcessModel class >> resetCurrent [
+ 	^current := self new
+ ]
+ 
++{ #category : '*RemoteServiceReplication-Pharo-13' }
++RsrProcessModel class >> resume: anUnhandledException with: aValue [
++	"Platform seam: return aValue from the user code's original #signal. On this platform the wrapper's #resume: does it (the behaviour RsrSendMessage>>perform:answerUsing: had before the seam)."
++
++	^anUnhandledException resume: aValue
++]
++
+ { #category : '*RemoteServiceReplication-Pharo-13' }
+ RsrProcessModel class >> unhandledExceptionClass [
+ 	"Returns the Pharo UnhandledError class since this will be signaled automatically by the Exception mechanism. We don't need to use RsrUnhandledException."
+-- 
+2.53.0.windows.1
+

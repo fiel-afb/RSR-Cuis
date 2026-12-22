@@ -1,0 +1,726 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:51:48 -0300
+Subject: [PATCH 01/39] Add RemoteServiceReplication-Cuis platform package,
+ copied from Pharo-13
+
+One platform package per dialect, as upstream does for Pharo-11/12/13 and GemStone.
+Pharo-13 is the closest dialect; the following commits change only what Cuis differs in.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrAbstractService.class.st               |   6 +
+ .../RsrCharacterArrayReference.extension.st   |  14 ++
+ .../RsrClassResolver.class.st                 |  19 ++
+ .../RsrConnection.extension.st                |   9 +
+ .../RsrDateAndTime.extension.st               |  29 +++
+ .../RsrDoubleReference.extension.st           |  33 ++++
+ .../RsrEnvironment.class.st                   |  14 ++
+ .../RsrForwarder.class.st                     |   9 +
+ .../RsrGarbageCollector.class.st              |  22 +++
+ .../RsrInstruments.class.st                   |  39 ++++
+ .../RsrProcessModel.extension.st              |  48 +++++
+ .../RsrReference.extension.st                 |  67 +++++++
+ .../RsrRegistryEntry.class.st                 |  56 ++++++
+ .../RsrServiceReaper.class.st                 |  50 ++++++
+ .../RsrSocket.class.st                        | 166 ++++++++++++++++++
+ src/RemoteServiceReplication-Cuis/package.st  |   1 +
+ 16 files changed, 582 insertions(+)
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrAbstractService.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrCharacterArrayReference.extension.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrClassResolver.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrConnection.extension.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrDateAndTime.extension.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrDoubleReference.extension.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrEnvironment.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrForwarder.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrGarbageCollector.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrInstruments.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrProcessModel.extension.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrReference.extension.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrRegistryEntry.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrServiceReaper.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/RsrSocket.class.st
+ create mode 100644 src/RemoteServiceReplication-Cuis/package.st
+
+diff --git a/src/RemoteServiceReplication-Cuis/RsrAbstractService.class.st b/src/RemoteServiceReplication-Cuis/RsrAbstractService.class.st
+new file mode 100644
+index 0000000..dabd044
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrAbstractService.class.st
+@@ -0,0 +1,6 @@
++Class {
++	#name : 'RsrAbstractService',
++	#superclass : 'Object',
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
+diff --git a/src/RemoteServiceReplication-Cuis/RsrCharacterArrayReference.extension.st b/src/RemoteServiceReplication-Cuis/RsrCharacterArrayReference.extension.st
+new file mode 100644
+index 0000000..6081aa9
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrCharacterArrayReference.extension.st
+@@ -0,0 +1,14 @@
++Extension { #name : 'RsrCharacterArrayReference' }
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrCharacterArrayReference >> convertBytes: aByteArray [
++
++	^aByteArray utf8Decoded
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrCharacterArrayReference class >> convertToBytes: aCharacterArray [
++
++	^aCharacterArray utf8Encoded
++
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrClassResolver.class.st b/src/RemoteServiceReplication-Cuis/RsrClassResolver.class.st
+new file mode 100644
+index 0000000..da1c70e
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrClassResolver.class.st
+@@ -0,0 +1,19 @@
++Class {
++	#name : 'RsrClassResolver',
++	#superclass : 'RsrObject',
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
++
++{ #category : 'accessing' }
++RsrClassResolver class >> classNamed: aSymbol [
++
++	^Smalltalk at: aSymbol ifAbsent: [RsrUnknownClass signal: aSymbol]
++]
++
++{ #category : 'accessing' }
++RsrClassResolver class >> classNamed: aSymbol
++ifAbsent: aBlock [
++
++	^Smalltalk at: aSymbol ifAbsent: aBlock
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrConnection.extension.st b/src/RemoteServiceReplication-Cuis/RsrConnection.extension.st
+new file mode 100644
+index 0000000..739eda2
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrConnection.extension.st
+@@ -0,0 +1,9 @@
++Extension { #name : 'RsrConnection' }
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrConnection >> platformSpecificOpeningTasks [
++	"Perform any tasks necessary for the Connection to be fully
++	configured on this platform."
++	
++	^self
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrDateAndTime.extension.st b/src/RemoteServiceReplication-Cuis/RsrDateAndTime.extension.st
+new file mode 100644
+index 0000000..b1718d1
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrDateAndTime.extension.st
+@@ -0,0 +1,29 @@
++Extension { #name : 'RsrDateAndTime' }
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrDateAndTime class >> fromMicroseconds: anInteger [
++
++	^DateAndTime
++		fromSeconds: (anInteger / 1000000) + self posixEpoch asSeconds
++		offset: 0
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrDateAndTime class >> microsecondsSinceEpoch: aDateAndTime [
++
++	| seconds |
++	seconds := aDateAndTime asSeconds - self posixEpoch asSeconds.
++	^seconds * 1000000 + (aDateAndTime nanoSecond / 1000) rounded
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrDateAndTime class >> now [
++
++	^DateAndTime now
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrDateAndTime class >> posixEpoch [
++
++	^DateAndTime unixEpoch
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrDoubleReference.extension.st b/src/RemoteServiceReplication-Cuis/RsrDoubleReference.extension.st
+new file mode 100644
+index 0000000..408862b
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrDoubleReference.extension.st
+@@ -0,0 +1,33 @@
++Extension { #name : 'RsrDoubleReference' }
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrDoubleReference >> convertBytes: bytes [
++
++	^bytes
++		doubleAt: 1
++		bigEndian: true
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrDoubleReference class >> convertToBytes: aFloat [
++
++	| bytes |
++	bytes := ByteArray new: 8.
++	bytes
++		doubleAt: 1
++		put: aFloat
++		bigEndian: true.
++	^bytes
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrDoubleReference class >> infinity [
++
++	^Float infinity
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrDoubleReference class >> nan [
++
++	^Float nan
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrEnvironment.class.st b/src/RemoteServiceReplication-Cuis/RsrEnvironment.class.st
+new file mode 100644
+index 0000000..d7746b5
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrEnvironment.class.st
+@@ -0,0 +1,14 @@
++Class {
++	#name : 'RsrEnvironment',
++	#superclass : 'RsrObject',
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
++
++{ #category : 'branching' }
++RsrEnvironment class >> ifPharo: aPharoBlock
++ifGemStone: aGemStoneBlock
++ifDolphin: aDolphinBlock [
++
++	^aPharoBlock value
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrForwarder.class.st b/src/RemoteServiceReplication-Cuis/RsrForwarder.class.st
+new file mode 100644
+index 0000000..ffbb6aa
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrForwarder.class.st
+@@ -0,0 +1,9 @@
++Class {
++	#name : 'RsrForwarder',
++	#superclass : 'Object',
++	#instVars : [
++		'_service'
++	],
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
+diff --git a/src/RemoteServiceReplication-Cuis/RsrGarbageCollector.class.st b/src/RemoteServiceReplication-Cuis/RsrGarbageCollector.class.st
+new file mode 100644
+index 0000000..5203b0f
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrGarbageCollector.class.st
+@@ -0,0 +1,22 @@
++Class {
++	#name : 'RsrGarbageCollector',
++	#superclass : 'RsrObject',
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
++
++{ #category : 'cleaning' }
++RsrGarbageCollector class >> maximumReclamation [
++
++	| obj sema |
++	obj := Object new.
++	sema := Semaphore new.
++	obj
++		toFinalizeSend: #cull:
++		to: [sema signal]
++		with: nil.
++	obj := nil.
++	Smalltalk garbageCollect.
++	Processor yield.
++	^(sema waitTimeoutMilliseconds: 10) not
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrInstruments.class.st b/src/RemoteServiceReplication-Cuis/RsrInstruments.class.st
+new file mode 100644
+index 0000000..0ec571e
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrInstruments.class.st
+@@ -0,0 +1,39 @@
++Class {
++	#name : 'RsrInstruments',
++	#superclass : 'RsrObject',
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
++
++{ #category : 'instrumenting' }
++RsrInstruments >> instrument: aBlock
++label: aString [
++
++	| time result |
++	time := Time millisecondsToRun: [result := aBlock value].
++	Transcript
++		show: RsrDateAndTimeSpecies now printString, ': ', aString asString, ' took (', time asString, ') ms.';
++		cr.
++	^result
++]
++
++{ #category : 'instrumenting' }
++RsrInstruments >> profile: aBlock
++label: aString [
++
++	| result |
++	TimeProfiler onBlock: [result := aBlock value].
++	^result
++]
++
++{ #category : 'instrumenting' }
++RsrInstruments >> profile: aBlock
++label: aString
++if: aCondition [
++
++	| result |
++	aCondition
++		ifTrue: [TimeProfiler onBlock: [result := aBlock value].]
++		ifFalse: [result := aBlock value].
++	^result
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrProcessModel.extension.st b/src/RemoteServiceReplication-Cuis/RsrProcessModel.extension.st
+new file mode 100644
+index 0000000..a66b47d
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrProcessModel.extension.st
+@@ -0,0 +1,48 @@
++Extension { #name : 'RsrProcessModel' }
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrProcessModel >> configureUnhandleExceptionProtection [
++	"There is not special configuration necessary to ensure an appropriate UnhandledException hook."
++
++	^nil
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrProcessModel class >> current [
++
++	^current ifNil: [self resetCurrent]
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrProcessModel class >> current: concurrency [
++
++	current := concurrency
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrProcessModel >> currentStackDump [
++
++	| stream context |
++	stream := WriteStream on: (String new: 128).
++	context := thisContext.
++	[context isNil]
++		whileFalse:
++			[stream
++				print: context;
++				lf.
++			context := context sender].
++	^stream contents
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrProcessModel class >> resetCurrent [
++
++	^current := self new
++]
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrProcessModel class >> unhandledExceptionClass [
++	"Returns the Pharo UnhandledError class since this will be signaled automatically by the Exception mechanism. We don't need to use RsrUnhandledException."
++
++	^UnhandledError
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrReference.extension.st b/src/RemoteServiceReplication-Cuis/RsrReference.extension.st
+new file mode 100644
+index 0000000..64a4c06
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrReference.extension.st
+@@ -0,0 +1,67 @@
++Extension { #name : 'RsrReference' }
++
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrReference class >> referenceClassFor: anObject [
++	"This method is called for each object in the transitive closure of a send to #remoteSelf.
++	
++	This implementation takes advantage of open-coded selectors. Testing shows it is 2.5x faster
++	than a Dictionary lookup."
++
++	| oc |	
++	oc := anObject class.
++	
++	"Text"
++	oc == ByteSymbol
++		ifTrue: [^RsrSymbolReference].
++	oc == WideSymbol
++		ifTrue: [^RsrSymbolReference].
++	oc == ByteString
++		ifTrue: [^RsrStringReference].
++	oc == WideString
++		ifTrue: [^RsrStringReference].
++	oc == Character
++		ifTrue: [^RsrCharacterReference].
++		
++	"Numbers"
++	oc == LargePositiveInteger
++		ifTrue: [^RsrIntegerReference].
++	oc == LargeNegativeInteger
++		ifTrue: [^RsrIntegerReference].
++	oc == SmallInteger
++		ifTrue: [^RsrIntegerReference].
++	oc == SmallFloat64
++		ifTrue: [^RsrDoubleReference].
++	oc == BoxedFloat64
++		ifTrue: [^RsrDoubleReference].
++	
++	"Keywords"
++	oc == UndefinedObject
++		ifTrue: [^RsrNilReference].
++	oc == True
++		ifTrue: [^RsrTrueReference].
++	oc == False
++		ifTrue: [^RsrFalseReference].
++	
++	"Collections"
++	oc == Array
++		ifTrue: [^RsrArrayReference].
++	oc == ByteArray
++		ifTrue: [^RsrByteArrayReference].
++	oc == Set
++		ifTrue: [^RsrSetReference].
++	oc == OrderedCollection
++		ifTrue: [^RsrOrderedCollectionReference].
++	oc == Dictionary
++		ifTrue: [^RsrDictionaryReference].
++	
++	"Date/Time"
++	oc == DateAndTime
++		ifTrue: [^RsrDateAndTimeReference].
++	
++	"Services"
++	(anObject isKindOf: RsrService)
++		ifTrue: [^RsrServiceReference].
++
++	"Unsupported"
++	^RsrUnsupportedObject signal: anObject
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrRegistryEntry.class.st b/src/RemoteServiceReplication-Cuis/RsrRegistryEntry.class.st
+new file mode 100644
+index 0000000..6d67577
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrRegistryEntry.class.st
+@@ -0,0 +1,56 @@
++Class {
++	#name : 'RsrRegistryEntry',
++	#superclass : 'RsrObject',
++	#instVars : [
++		'storage',
++		'strongReference'
++	],
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
++
++{ #category : 'instance creation' }
++RsrRegistryEntry class >> service: aService
++onMourn: aBlock [
++
++	aService
++		toFinalizeSend: #cull:
++		to: aBlock
++		with: nil.
++	^self new
++		service: aService;
++		yourself
++]
++
++{ #category : 'transitions' }
++RsrRegistryEntry >> becomeStrong [
++
++	strongReference := self service
++]
++
++{ #category : 'transitions' }
++RsrRegistryEntry >> becomeWeak [
++
++	strongReference := nil
++]
++
++{ #category : 'initializing' }
++RsrRegistryEntry >> initialize [
++
++	super initialize.
++	storage := WeakArray new: 1
++]
++
++{ #category : 'accessing' }
++RsrRegistryEntry >> service [
++
++	^storage at: 1
++]
++
++{ #category : 'accessing' }
++RsrRegistryEntry >> service: aService [
++
++	storage
++		at: 1
++		put: aService
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrServiceReaper.class.st b/src/RemoteServiceReplication-Cuis/RsrServiceReaper.class.st
+new file mode 100644
+index 0000000..784cefc
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrServiceReaper.class.st
+@@ -0,0 +1,50 @@
++Class {
++	#name : 'RsrServiceReaper',
++	#superclass : 'RsrObject',
++	#instVars : [
++		'weakStorage'
++	],
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
++
++{ #category : 'instance creation' }
++RsrServiceReaper class >> for: aRegistry [
++
++	^self new
++		registry: aRegistry;
++		yourself
++]
++
++{ #category : 'instance creation' }
++RsrServiceReaper >> initialize [
++
++	super initialize.
++	weakStorage := WeakArray new: 1
++]
++
++{ #category : 'reaping' }
++RsrServiceReaper >> reapClient: aKey [
++
++	self registry ifNotNil: [:registry | registry reapClient: aKey]
++]
++
++{ #category : 'reaping' }
++RsrServiceReaper >> reapServer: aKey [
++
++	self registry ifNotNil: [:registry | registry reapServer: aKey]
++]
++
++{ #category : 'accessing' }
++RsrServiceReaper >> registry [
++
++	^weakStorage at: 1
++]
++
++{ #category : 'accessing' }
++RsrServiceReaper >> registry: aRegistry [
++
++	weakStorage
++		at: 1
++		put: aRegistry
++]
+diff --git a/src/RemoteServiceReplication-Cuis/RsrSocket.class.st b/src/RemoteServiceReplication-Cuis/RsrSocket.class.st
+new file mode 100644
+index 0000000..128d1c2
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/RsrSocket.class.st
+@@ -0,0 +1,166 @@
++Class {
++	#name : 'RsrSocket',
++	#superclass : 'RsrObject',
++	#instVars : [
++		'nativeSocket'
++	],
++	#category : 'RemoteServiceReplication-Cuis',
++	#package : 'RemoteServiceReplication-Cuis'
++}
++
++{ #category : 'instance creation' }
++RsrSocket class >> _nativeSocket: aSocket [
++	"Private - Create a instance backed by the provided Pharo Socket"
++
++	^self basicNew
++		_nativeSocket: aSocket;
++		yourself
++]
++
++{ #category : 'private-accessing' }
++RsrSocket >> _nativeSocket: aSocket [
++	"Private - Configure w/ a platform socket"
++
++	aSocket setOption: 'TCP_NODELAY' value: 1.
++	aSocket setOption: 'SO_KEEPALIVE' value: 1.
++	nativeSocket := aSocket
++]
++
++{ #category : 'accepting connections' }
++RsrSocket >> accept [
++	"Return an RsrSocket which is connected to a peer. In the event that the socket is closed while waiting, signal RsrSocketClosed."
++
++	| errorHandler ns |
++	errorHandler :=
++		[nativeSocket isValid
++			ifTrue: [nil]
++			ifFalse: [RsrSocketClosed signal: 'Socket closed during #accept']].
++	[ns isNil]
++		whileTrue:
++			[ns := nativeSocket
++				waitForAcceptFor: SmallInteger maxVal
++				ifClosed: errorHandler
++				ifTimedOut: errorHandler].
++	^self class _nativeSocket: ns
++]
++
++{ #category : 'private-asserting' }
++RsrSocket >> assertConnected [
++	"Throw an RsrSocketClosed if <nativeSocket> is not in a connected state."
++
++	nativeSocket isConnected
++		ifFalse: [RsrSocketClosed signal]
++]
++
++{ #category : 'accepting connections' }
++RsrSocket >> bindAddress: addressString
++port: port [
++	"Bind the socket to the provided port and address. Signal RsrInvalidBind in the event the bind fails."
++
++	(port between: 0 and: 65535)
++		ifFalse: [^RsrInvalidBind signal: 'Specified port (', port printString, ') is out of range.'].
++	[| address |
++	address := NetNameResolver addressForName: addressString.
++	nativeSocket
++		bindTo: address
++		port: port]
++			on: NameLookupFailure, PrimitiveFailed, InvalidSocketStatusException, SocketError
++			do: [:ex | ex resignalAs: (RsrInvalidBind new messageText: ex messageText)]
++]
++
++{ #category : 'terminating connections' }
++RsrSocket >> close [
++	"Ensure closure of the Socket and cleanup any associated resources."
++
++	nativeSocket closeAndDestroy
++]
++
++{ #category : 'establishing connections' }
++RsrSocket >> connectToHost: aHostname
++port: aPort [
++	"Establish a connect to the provided host and port. If the socket is unable to establish, signal RsrConnectFailed.
++	If the socket is bound to an address/port, signal RsrInvalidConnect.
++	<hostname> - The name or ip address of a machine which should accept a connection.
++	<port> - An integer representing a valid TCP port."
++
++	[| hostAddress |
++	hostAddress := NetNameResolver addressForName: aHostname.
++	nativeSocket
++		connectTo: hostAddress
++		port: aPort
++		waitForConnectionFor: 5]
++			on: NameLookupFailure, ConnectionTimedOut, InvalidSocketStatusException, ConnectionClosed
++			do: [:ex | ex resignalAs: (RsrConnectFailed new messageText: ex messageText)]
++]
++
++{ #category : 'initialization' }
++RsrSocket >> initialize [
++
++	super initialize.
++	self _nativeSocket: Socket newTCP
++]
++
++{ #category : 'testing' }
++RsrSocket >> isConnected [
++	"Return true if the socket is open and connected with a peer. Return false otherwise."
++
++	^nativeSocket isConnected
++]
++
++{ #category : 'accepting connections' }
++RsrSocket >> listen: backlog [
++	"Starting listening for connections. <backlogLength> specifies the number of connections to allow in a pending state.
++	The actual backlog may support fewer prending connections depending upon implementation."
++
++	"Note, if this is set to 1, the listening socket becomes the socket connected to the peer.
++	Setting this to 2, ensures we get a separate socket."
++	nativeSocket listenWithBacklog: (backlog max: 2)
++]
++
++{ #category : 'accessing' }
++RsrSocket >> port [
++	"Return the port associated with the socket."
++
++	^nativeSocket port
++]
++
++{ #category : 'reading/writing' }
++RsrSocket >> read: count
++into: bytes
++startingAt: index [ 
++	"Read <count> number of bytes into <bytes> and place the first byte into slot <index>.
++	<bytes> is assumed to be at least <count + index> bytes in size.
++	Return the number of bytes successfully read. Signal RsrSocketClosed if the socket is closed before or during the call."
++
++	| tempBuffer numRead |
++	self assertConnected.
++	tempBuffer := ByteArray new: count.
++	nativeSocket
++		waitForDataFor: 1
++		ifClosed: [RsrSocketClosed signal]
++		ifTimedOut: [^0].
++	numRead := nativeSocket receiveDataInto: tempBuffer.
++	numRead = 0
++		ifTrue: [RsrSocketClosed signal].
++	bytes
++		replaceFrom: index
++		to: (index + count - 1)
++		with: tempBuffer
++		startingAt: 1.
++	^numRead
++]
++
++{ #category : 'reading/writing' }
++RsrSocket >> write: count
++from: bytes
++startingAt: index [
++	"Write <count> number of bytes from <bytes> with <index> as the index of the first bytes.
++	If <bytes> is smaller than <index + count> the behavior is undefined.
++	If the socket is not connected, signal RsrSocketClosed."
++
++	self assertConnected.
++	^nativeSocket
++		sendSomeData: bytes
++		startIndex: index
++		count: count
++]
+diff --git a/src/RemoteServiceReplication-Cuis/package.st b/src/RemoteServiceReplication-Cuis/package.st
+new file mode 100644
+index 0000000..eff90c7
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis/package.st
+@@ -0,0 +1 @@
++Package { #name : 'RemoteServiceReplication-Cuis' }
+-- 
+2.53.0.windows.1
+

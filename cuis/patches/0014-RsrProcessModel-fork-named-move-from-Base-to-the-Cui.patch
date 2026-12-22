@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:32 -0300
+Subject: [PATCH 14/39] RsrProcessModel>>fork:named: move from Base to the Cuis
+ platform package
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrProcessModel>>fork:at:named: / fork:named: — leave Base and come in as an extension *RemoteServiceReplication-Cuis: in Cuis
+BlockClosure>>forkAt:/fork answer nil by design (jmv 2009), and
+RsrStreamChannelLoop>>start / RsrInMemoryChannel>>open keep the Process.
+The seam is moved; Base is not patched. Precedent: RsrConcurrency
+fork:at: first appears in 0e093c0
+(src-gs/RemoteServiceReplication-Base.gs) and in the Pharo src/ tree in
+24e3120 («Added Base package»), already in Base; currentStackDump, where
+the dialects differed, became an extension in each platform package
+(b74afdf, 34dac17, 7643774). Cuis does not agree with the other dialects here, so fork goes to the platform package; the Pharo-11/12/13 and GemStone extensions (today's Base text, verbatim) are added in a later commit of this branch.
+
+Upstream-precedent: 0e093c0, 24e3120, b74afdf, 34dac17, 7643774
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrProcessModel.class.st                           |  8 --------
+ .../RsrProcessModel.extension.st                       | 10 ++++++++++
+ 2 files changed, 10 insertions(+), 8 deletions(-)
+
+diff --git a/src/RemoteServiceReplication-Base/RsrProcessModel.class.st b/src/RemoteServiceReplication-Base/RsrProcessModel.class.st
+index 32cd092..0dd986a 100644
+--- a/src/RemoteServiceReplication-Base/RsrProcessModel.class.st
++++ b/src/RemoteServiceReplication-Base/RsrProcessModel.class.st
+@@ -83,14 +83,6 @@ RsrProcessModel >> configureFrameworkProcess [
+ 		priority: self frameworkSchedulingPriority
+ ]
+ 
+-{ #category : 'managing-concurrency' }
+-RsrProcessModel >> fork: aBlock
+-named: aString [
+-
+-	^[self renameProcess: aString.
+-	aBlock value] fork
+-]
+-
+ { #category : 'configuring' }
+ RsrProcessModel >> frameworkSchedulingPriority [
+ 	"Returns the priority level used by normal framework processes."
+diff --git a/src/RemoteServiceReplication-Cuis/RsrProcessModel.extension.st b/src/RemoteServiceReplication-Cuis/RsrProcessModel.extension.st
+index cce7e76..3a64074 100644
+--- a/src/RemoteServiceReplication-Cuis/RsrProcessModel.extension.st
++++ b/src/RemoteServiceReplication-Cuis/RsrProcessModel.extension.st
+@@ -46,6 +46,16 @@ named: aString [
+ 		yourself
+ ]
+ 
++{ #category : '*RemoteServiceReplication-Cuis' }
++RsrProcessModel >> fork: aBlock
++named: aString [
++
++	^[self renameProcess: aString.
++	aBlock value] newProcess
++		resume;
++		yourself
++]
++
+ { #category : '*RemoteServiceReplication-Cuis' }
+ RsrProcessModel class >> resetCurrent [
+ 
+-- 
+2.53.0.windows.1
+

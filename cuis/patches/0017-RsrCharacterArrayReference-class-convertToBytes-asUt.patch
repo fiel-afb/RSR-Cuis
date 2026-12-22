@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:32 -0300
+Subject: [PATCH 17/39] RsrCharacterArrayReference class>>convertToBytes:
+ asUtf8Bytes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrCharacterArrayReference class>>convertToBytes: (Pharo-13) — replaced:
+utf8Encoded → asUtf8Bytes (a Latin-1 String answers a new ByteArray;
+UnicodeString/UnicodeSymbol answer their own internal buffer, without a
+copy — RSR only writes those bytes to the stream, it does not mutate
+them).
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrCharacterArrayReference.extension.st                     | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/RemoteServiceReplication-Cuis/RsrCharacterArrayReference.extension.st b/src/RemoteServiceReplication-Cuis/RsrCharacterArrayReference.extension.st
+index 6081aa9..696055b 100644
+--- a/src/RemoteServiceReplication-Cuis/RsrCharacterArrayReference.extension.st
++++ b/src/RemoteServiceReplication-Cuis/RsrCharacterArrayReference.extension.st
+@@ -9,6 +9,6 @@ RsrCharacterArrayReference >> convertBytes: aByteArray [
+ { #category : '*RemoteServiceReplication-Cuis' }
+ RsrCharacterArrayReference class >> convertToBytes: aCharacterArray [
+ 
+-	^aCharacterArray utf8Encoded
++	^aCharacterArray asUtf8Bytes
+ 
+ ]
+-- 
+2.53.0.windows.1
+

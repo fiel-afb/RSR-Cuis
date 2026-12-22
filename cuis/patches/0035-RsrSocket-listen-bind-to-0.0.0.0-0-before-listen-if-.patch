@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:34 -0300
+Subject: [PATCH 35/39] RsrSocket>>listen: bind to 0.0.0.0:0 before listen if
+ unbound
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrSocket>>listen: — replaced: on Windows listen without bind fails
+(SocketPrimitiveFailed primSocket:listenWithBacklog:); Linux/Pharo bind
+implicitly. If port 0 (no bind), bind to 0.0.0.0:0 first.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/RemoteServiceReplication-Cuis/RsrSocket.class.st | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/RemoteServiceReplication-Cuis/RsrSocket.class.st b/src/RemoteServiceReplication-Cuis/RsrSocket.class.st
+index 2c0eeb4..6f5ca70 100644
+--- a/src/RemoteServiceReplication-Cuis/RsrSocket.class.st
++++ b/src/RemoteServiceReplication-Cuis/RsrSocket.class.st
+@@ -122,6 +122,7 @@ RsrSocket >> listen: backlog [
+ 
+ 	"Note, if this is set to 1, the listening socket becomes the socket connected to the peer.
+ 	Setting this to 2, ensures we get a separate socket."
++	self port = 0 ifTrue: [self bindAddress: '0.0.0.0' port: 0].
+ 	nativeSocket listenWithBacklog: (backlog max: 2)
+ ]
+ 
+-- 
+2.53.0.windows.1
+

@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:33 -0300
+Subject: [PATCH 28/39] Add RemoteServiceReplication-Cuis-Test with
+ RsrSpeciesEquality>>unicodeString
+
+A platform test package in the mold of RemoteServiceReplication-GemStone-Test, loaded
+after RemoteServiceReplication-Test. It holds the one test fixture that depends on the
+dialect: RsrSpeciesEquality>>unicodeString, `String with:` code points 16r8349 and
+16r10E60 upstream, which assumes that String takes any code point (Pharo promotes to
+WideString); in Cuis a String is Latin-1 and that text is a UnicodeString.
+testUnicodeString/testUnicodeSymbol depend on it.
+
+The extension overrides the fixture of the same name in RemoteServiceReplication-Test,
+which stays verbatim. No upstream precedent for the override:
+RemoteServiceReplication-GemStone-Test only adds new classes and
+RsrConnection>>_privateRegistryOnlyForTests (a Core class); it overrides no method of
+RemoteServiceReplication-Test.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrSpeciesEquality.extension.st                   | 11 +++++++++++
+ src/RemoteServiceReplication-Cuis-Test/package.st     |  1 +
+ 2 files changed, 12 insertions(+)
+ create mode 100644 src/RemoteServiceReplication-Cuis-Test/RsrSpeciesEquality.extension.st
+ create mode 100644 src/RemoteServiceReplication-Cuis-Test/package.st
+
+diff --git a/src/RemoteServiceReplication-Cuis-Test/RsrSpeciesEquality.extension.st b/src/RemoteServiceReplication-Cuis-Test/RsrSpeciesEquality.extension.st
+new file mode 100644
+index 0000000..1f9bf50
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis-Test/RsrSpeciesEquality.extension.st
+@@ -0,0 +1,11 @@
++Extension { #name : 'RsrSpeciesEquality' }
++
++{ #category : '*RemoteServiceReplication-Cuis-Test' }
++RsrSpeciesEquality >> unicodeString [
++	"Platform fixture: a text with code points beyond Latin-1. Cuis keeps those in UnicodeString, not String."
++
++	^UnicodeString
++		with: $a
++		with: (Character codePoint: 16r8349)
++		with: (Character codePoint: 16r10E60)
++]
+diff --git a/src/RemoteServiceReplication-Cuis-Test/package.st b/src/RemoteServiceReplication-Cuis-Test/package.st
+new file mode 100644
+index 0000000..abc9ef8
+--- /dev/null
++++ b/src/RemoteServiceReplication-Cuis-Test/package.st
+@@ -0,0 +1 @@
++Package { #name : #'RemoteServiceReplication-Cuis-Test' }
+-- 
+2.53.0.windows.1
+

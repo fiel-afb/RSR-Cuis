@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:33 -0300
+Subject: [PATCH 27/39] RsrProtocolDecoderV2>>decodeServiceSnapshot: new
+ instead of new:
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrProtocolDecoderV2>>decodeServiceSnapshot: (Core) — replaced:
+OrderedCollection new: instVarCount → OrderedCollection new (same new:
+issue). Every service snapshot with slots goes through here.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/RemoteServiceReplication/RsrProtocolDecoderV2.class.st | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/RemoteServiceReplication/RsrProtocolDecoderV2.class.st b/src/RemoteServiceReplication/RsrProtocolDecoderV2.class.st
+index a0b167a..c57aae8 100644
+--- a/src/RemoteServiceReplication/RsrProtocolDecoderV2.class.st
++++ b/src/RemoteServiceReplication/RsrProtocolDecoderV2.class.st
+@@ -30,7 +30,7 @@ RsrProtocolDecoderV2 >> decodeServiceSnapshot: aStream [
+ 	instVarCount := self decodeControlWord: aStream.
+ 	templateName := (self decodeReference: aStream) resolve: nil.
+ 	persona := (self decodeReference: aStream) resolve: nil.
+-	slots := OrderedCollection new: instVarCount.
++	slots := OrderedCollection new.
+ 	instVarCount timesRepeat: [slots add: (self decodeReference: aStream)].
+ 
+ 	^RsrServiceSnapshot new
+-- 
+2.53.0.windows.1
+

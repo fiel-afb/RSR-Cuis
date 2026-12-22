@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:34 -0300
+Subject: [PATCH 37/39] RsrSpeciesEquality>>testSet: no nil in the Set
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrSpeciesEquality>>testSet — replaced: `Set withAll: self
+basicExamples` contained nil; Cuis: «Sets cannot meaningfully contain
+nil». nil stays in basicExamples (Array/OC/Dictionary cover it) and is
+verified on its own; only the Set rejects it. The `self assumption:`
+marker is RsrTestCase's own.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st b/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
+index 0c2f6a0..09f9680 100644
+--- a/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
++++ b/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
+@@ -158,9 +158,10 @@ RsrSpeciesEquality >> testServiceWithUnsupportedObject [
+ { #category : 'running' }
+ RsrSpeciesEquality >> testSet [
+ 
++	self assumption: 'nil in a Set is not portable (Cuis Sets cannot hold nil); nil is verified on its own and inside Arrays.'.
+ 	self
+ 		verify: Set new;
+-		verify: (Set withAll: self basicExamples)
++		verify: (Set withAll: (self basicExamples reject: [:each | each isNil]))
+ ]
+ 
+ { #category : 'running' }
+-- 
+2.53.0.windows.1
+
