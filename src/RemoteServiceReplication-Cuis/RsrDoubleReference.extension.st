@@ -4,7 +4,7 @@ Extension { #name : 'RsrDoubleReference' }
 RsrDoubleReference >> convertBytes: bytes [
 
 	^bytes
-		doubleAt: 1
+		float64At: 1
 		bigEndian: true
 ]
 
