@@ -128,8 +128,9 @@ RsrSocket >> listen: backlog [
 { #category : 'accessing' }
 RsrSocket >> port [
 	"Return the port associated with the socket."
+	"Cuis 7.8 workaround: Socket>>port answers 0 for an Unconnected socket without asking the OS; ask the primitive directly."
 
-	^nativeSocket port
+	^nativeSocket primSocketLocalPort: nativeSocket socketHandle
 ]
 
 { #category : 'reading/writing' }
