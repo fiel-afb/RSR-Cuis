@@ -53,3 +53,20 @@ RsrProcessModel >> currentStackDump [
 
 	^GsProcess stackReportToLevel: 1000
 ]
+
+{ #category : '*remoteservicereplication-gemstone' }
+RsrProcessModel >> fork: aBlock
+at: aPriority
+named: aString [
+
+	^[self renameProcess: aString.
+	aBlock value] forkAt: aPriority
+]
+
+{ #category : '*remoteservicereplication-gemstone' }
+RsrProcessModel >> fork: aBlock
+named: aString [
+
+	^[self renameProcess: aString.
+	aBlock value] fork
+]
