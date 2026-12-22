@@ -71,8 +71,11 @@ port: port [
 { #category : 'terminating connections' }
 RsrSocket >> close [
 	"Ensure closure of the Socket and cleanup any associated resources."
+	"Cuis 7.8 workaround: Socket>>waitForDisconnectionFor: answers ^self isConnected (inverted w.r.t. its own comment), so closeAndDestroy aborts an already-disconnected socket and the primitive fails on Windows."
 
-	nativeSocket closeAndDestroy
+	[nativeSocket closeAndDestroy]
+		on: SocketPrimitiveFailed
+		do: [:ex | nativeSocket destroy]
 ]
 
 { #category : 'establishing connections' }
