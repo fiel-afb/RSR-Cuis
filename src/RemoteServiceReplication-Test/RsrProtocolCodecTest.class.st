@@ -551,9 +551,10 @@ RsrProtocolCodecTest >> testSet [
 	self
 		verifyImmediate: set
 		encoding: encoding.
+	self assumption: 'nil in a Set is not portable (Cuis Sets cannot hold nil); nil has its own case, so two other immediates are used here.'.
 	set := Set
 		with: true
-		with: nil.
+		with: false.
 	encoding := self encodeReferenceOf: set.
 	result := (self decoder decodeReference: encoding readStream) resolve: self connection.
 	self
