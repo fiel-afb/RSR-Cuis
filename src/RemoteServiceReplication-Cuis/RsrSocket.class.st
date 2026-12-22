@@ -122,6 +122,7 @@ RsrSocket >> listen: backlog [
 
 	"Note, if this is set to 1, the listening socket becomes the socket connected to the peer.
 	Setting this to 2, ensures we get a separate socket."
+	self port = 0 ifTrue: [self bindAddress: '0.0.0.0' port: 0].
 	nativeSocket listenWithBacklog: (backlog max: 2)
 ]
 
