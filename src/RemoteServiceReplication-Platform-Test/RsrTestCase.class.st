@@ -36,6 +36,13 @@ RsrTestCase >> assumption: aString [
 
 { #category : 'asserting' }
 RsrTestCase >> deny: anObject
+equals: bObject [
+
+	self deny: anObject = bObject
+]
+
+{ #category : 'asserting' }
+RsrTestCase >> deny: anObject
 identicalTo: bObject [
 
 	self assert: anObject ~~ bObject
