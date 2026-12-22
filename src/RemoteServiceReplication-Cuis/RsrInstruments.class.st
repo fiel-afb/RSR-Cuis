@@ -29,10 +29,7 @@ label: aString [
 RsrInstruments >> profile: aBlock
 label: aString
 if: aCondition [
+	"Cuis has no TimeProfiler; mirror GemStone's RsrScientist (no-op). MessageTally spyOn: is the native profiler if ever needed."
 
-	| result |
-	aCondition
-		ifTrue: [TimeProfiler onBlock: [result := aBlock value].]
-		ifFalse: [result := aBlock value].
-	^result
+	^aBlock value
 ]
