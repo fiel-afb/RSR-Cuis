@@ -30,7 +30,9 @@ connection: aConnection [
 
 { #category : 'analyzing' }
 RsrSnapshotAnalysis >> analyze: anObject [
+	"nil is immediate: nothing to analyze."
 
+	anObject ifNil: [ ^ self ].
 	(analyzedObjects includes: anObject) ifTrue: [ ^ self ].
 	analyzedObjects add: anObject.
 	^ (self referenceClassFor: anObject) analyze: anObject using: self
