@@ -35,6 +35,18 @@ RsrProcessModel >> currentStackDump [
 ]
 
 { #category : '*RemoteServiceReplication-Cuis' }
+RsrProcessModel >> fork: aBlock
+at: aPriority
+named: aString [
+
+	^[self renameProcess: aString.
+	aBlock value] newProcess
+		priority: aPriority;
+		resume;
+		yourself
+]
+
+{ #category : '*RemoteServiceReplication-Cuis' }
 RsrProcessModel class >> resetCurrent [
 
 	^current := self new

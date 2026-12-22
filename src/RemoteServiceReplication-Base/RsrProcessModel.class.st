@@ -85,15 +85,6 @@ RsrProcessModel >> configureFrameworkProcess [
 
 { #category : 'managing-concurrency' }
 RsrProcessModel >> fork: aBlock
-at: aPriority
-named: aString [
-
-	^[self renameProcess: aString.
-	aBlock value] forkAt: aPriority
-]
-
-{ #category : 'managing-concurrency' }
-RsrProcessModel >> fork: aBlock
 named: aString [
 
 	^[self renameProcess: aString.
