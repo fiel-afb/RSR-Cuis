@@ -222,6 +222,24 @@ RsrSnapshotAnalysisTest >> testServiceWithCycle [
 ]
 
 { #category : 'running' }
+RsrSnapshotAnalysisTest >> testServiceWithNilInstVar [
+	"A nil slot must not break the analysis and must be carried by the snapshot."
+
+	| client analysis snapshot |
+	client := RsrRemoteActionClient sharedVariable: nil.
+	analysis := self analyze: client.
+	self
+		assert: analysis snapshots size
+		equals: 1.
+	snapshot := analysis snapshots first.
+	self
+		assert: snapshot slots size
+		equals: 1.
+	self assert: (snapshot slots first isKindOf: RsrNilReference).
+	self assert: client isMirrored
+]
+
+{ #category : 'running' }
 RsrSnapshotAnalysisTest >> testSetCycle [
 
 	| set analysis |
