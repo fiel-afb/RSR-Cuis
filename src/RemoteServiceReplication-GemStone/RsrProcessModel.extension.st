@@ -23,6 +23,13 @@ RsrProcessModel class >> resetCurrent [
 ]
 
 { #category : '*remoteservicereplication-gemstone' }
+RsrProcessModel class >> resume: anUnhandledException with: aValue [
+	"Platform seam: return aValue from the user code's original #signal. On this platform the wrapper's #resume: does it (the behaviour RsrSendMessage>>perform:answerUsing: had before the seam)."
+
+	^anUnhandledException resume: aValue
+]
+
+{ #category : '*remoteservicereplication-gemstone' }
 RsrProcessModel class >> unhandledExceptionClass [
 	"Return the class which signals that an unhandled exception has been signaled."
 

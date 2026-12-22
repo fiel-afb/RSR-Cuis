@@ -41,6 +41,13 @@ RsrProcessModel class >> resetCurrent [
 ]
 
 { #category : '*RemoteServiceReplication-Pharo-12' }
+RsrProcessModel class >> resume: anUnhandledException with: aValue [
+	"Platform seam: return aValue from the user code's original #signal. On this platform the wrapper's #resume: does it (the behaviour RsrSendMessage>>perform:answerUsing: had before the seam)."
+
+	^anUnhandledException resume: aValue
+]
+
+{ #category : '*RemoteServiceReplication-Pharo-12' }
 RsrProcessModel class >> unhandledExceptionClass [
 	"Returns the Pharo UnhandledError class since this will be signaled automatically by the Exception mechanism. We don't need to use RsrUnhandledException."
 
