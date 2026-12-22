@@ -37,7 +37,7 @@ using: anEncoder [
 RsrSetReference >> resolve: aConnection [
 
 	| set |
-	set := Set new: intermediate size * 2.
+	set := Set new.
 	intermediate do: [:each | set add: (each resolve: aConnection)].
 	^set
 ]
