@@ -60,7 +60,7 @@ RsrDictionaryReference >> resolve: aConnection [
 	| stream numEntries dictionary |
 	stream := ReadStream on: intermediate.
 	numEntries := intermediate size / 2.
-	dictionary := Dictionary new: numEntries.
+	dictionary := Dictionary new.
 	numEntries
 		timesRepeat:
 			[dictionary
