@@ -12,7 +12,7 @@ label: aString [
 	| time result |
 	time := Time millisecondsToRun: [result := aBlock value].
 	Transcript
-		show: RsrDateAndTimeSpecies now printString, ': ', aString asString, ' took (', time asString, ') ms.';
+		show: RsrDateAndTime now printString, ': ', aString asString, ' took (', time asString, ') ms.';
 		cr.
 	^result
 ]
