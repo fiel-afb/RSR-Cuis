@@ -38,8 +38,7 @@ RsrSocket >> accept [
 	[ns isNil]
 		whileTrue:
 			[ns := nativeSocket
-				waitForAcceptFor: SmallInteger maxVal
-				ifClosed: errorHandler
+				waitForAcceptFor: 2
 				ifTimedOut: errorHandler].
 	^self class _nativeSocket: ns
 ]
