@@ -10,7 +10,7 @@ RsrDateAndTime class >> fromMicroseconds: anInteger [
 RsrDateAndTime class >> microsecondsSinceEpoch: aDateAndTime [
 
 	| seconds |
-	seconds := aDateAndTime asSeconds - self posixEpoch asSeconds.
+	seconds := (aDateAndTime - self posixEpoch) totalNanoSeconds // 1000000000.
 	^seconds * 1000000 + (aDateAndTime nanoSecond / 1000) rounded
 ]
 
