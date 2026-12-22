@@ -11,13 +11,13 @@ RsrReference class >> referenceClassFor: anObject [
 	oc := anObject class.
 	
 	"Text"
-	oc == ByteSymbol
+	oc == Symbol
 		ifTrue: [^RsrSymbolReference].
-	oc == WideSymbol
+	oc == UnicodeSymbol
 		ifTrue: [^RsrSymbolReference].
-	oc == ByteString
+	oc == String
 		ifTrue: [^RsrStringReference].
-	oc == WideString
+	oc == UnicodeString
 		ifTrue: [^RsrStringReference].
 	oc == Character
 		ifTrue: [^RsrCharacterReference].
