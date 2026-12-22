@@ -3,7 +3,7 @@ Extension { #name : 'RsrCharacterArrayReference' }
 { #category : '*RemoteServiceReplication-Cuis' }
 RsrCharacterArrayReference >> convertBytes: aByteArray [
 
-	^aByteArray utf8Decoded
+	^(CharacterSequence fromUtf8Bytes: aByteArray)
 ]
 
 { #category : '*RemoteServiceReplication-Cuis' }
