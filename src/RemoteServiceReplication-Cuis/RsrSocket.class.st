@@ -90,7 +90,7 @@ port: aPort [
 		connectTo: hostAddress
 		port: aPort
 		waitForConnectionFor: 5]
-			on: NameLookupFailure, ConnectionTimedOut, InvalidSocketStatusException, ConnectionClosed
+			on: NameLookupFailure, ConnectionTimedOut, ConnectionRefused, InvalidSocketStatusException, ConnectionClosed
 			do: [:ex | ex resignalAs: (RsrConnectFailed new messageText: ex messageText)]
 ]
 
