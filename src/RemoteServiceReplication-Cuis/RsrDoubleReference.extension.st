@@ -14,7 +14,7 @@ RsrDoubleReference class >> convertToBytes: aFloat [
 	| bytes |
 	bytes := ByteArray new: 8.
 	bytes
-		doubleAt: 1
+		float64At: 1
 		put: aFloat
 		bigEndian: true.
 	^bytes
