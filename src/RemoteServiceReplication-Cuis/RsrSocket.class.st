@@ -98,9 +98,16 @@ port: aPort [
 
 { #category : 'initialization' }
 RsrSocket >> initialize [
+	"Windows only: the SocketPlugin creates TCP sockets with SO_REUSEADDR=1, which on Windows lets a
+	second bind to an in-use port succeed (the negative bind tests would pass silently); the proper Windows
+	fix would be SO_EXCLUSIVEADDRUSE, which the plugin does not expose. On Linux SO_REUSEADDR=1 is what lets a
+	listener rebind a port whose previous connection is in TIME_WAIT; with the option cleared, RSR tests that
+	reuse a port right after the server side closed first fail to bind for the whole TIME_WAIT."
 
 	super initialize.
-	self _nativeSocket: Socket newTCP
+	self _nativeSocket: Socket newTCP.
+	Smalltalk platformName = 'Win32' ifTrue: [
+		nativeSocket setOption: 'SO_REUSEADDR' value: 0 ]
 ]
 
 { #category : 'testing' }
