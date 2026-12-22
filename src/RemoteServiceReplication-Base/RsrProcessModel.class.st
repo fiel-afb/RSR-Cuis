@@ -83,14 +83,6 @@ RsrProcessModel >> configureFrameworkProcess [
 		priority: self frameworkSchedulingPriority
 ]
 
-{ #category : 'managing-concurrency' }
-RsrProcessModel >> fork: aBlock
-named: aString [
-
-	^[self renameProcess: aString.
-	aBlock value] fork
-]
-
 { #category : 'configuring' }
 RsrProcessModel >> frameworkSchedulingPriority [
 	"Returns the priority level used by normal framework processes."

@@ -47,6 +47,16 @@ named: aString [
 ]
 
 { #category : '*RemoteServiceReplication-Cuis' }
+RsrProcessModel >> fork: aBlock
+named: aString [
+
+	^[self renameProcess: aString.
+	aBlock value] newProcess
+		resume;
+		yourself
+]
+
+{ #category : '*RemoteServiceReplication-Cuis' }
 RsrProcessModel class >> resetCurrent [
 
 	^current := self new
