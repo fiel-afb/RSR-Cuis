@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:33 -0300
+Subject: [PATCH 29/39] RsrSpeciesEquality>>latin1String: add a Latin-1 fixture
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrSpeciesEquality>>latin1String (RSR-Test) — added: 'café' in Latin-1, built character
+by character (`String new: 4` + at:put:) so as not to depend on the encoding of the
+source file; dialect-neutral, like deny:equals:. testString needs it on every
+platform. The species may change on the way back (String -> DoubleByteString on
+GemStone, String -> UnicodeString on Cuis); equality is the contract of verify:.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrSpeciesEquality.class.st                      | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st b/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
+index 2bc1296..9872594 100644
+--- a/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
++++ b/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
+@@ -41,6 +41,18 @@ RsrSpeciesEquality >> basicExamples [
+ 	RsrDateAndTime fromMicroseconds: -1000000. "1969-12-31T23:59:59-00:00"}
+ ]
+ 
++{ #category : 'accessing' }
++RsrSpeciesEquality >> latin1String [
++	"A Latin-1 text with an accented character ('café'), built character by character so as not to depend on the encoding of this file. The species may change on the way back (String -> DoubleByteString on GemStone, String -> UnicodeString on Cuis); equality is the contract of #verify:."
++
++	^(String new: 4)
++		at: 1 put: $c;
++		at: 2 put: $a;
++		at: 3 put: $f;
++		at: 4 put: (Character codePoint: 16rE9);
++		yourself
++]
++
+ { #category : 'running' }
+ RsrSpeciesEquality >> testArray [
+ 
+-- 
+2.53.0.windows.1
+

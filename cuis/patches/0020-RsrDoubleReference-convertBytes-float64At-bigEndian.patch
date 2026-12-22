@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:33 -0300
+Subject: [PATCH 20/39] RsrDoubleReference>>convertBytes: float64At:bigEndian:
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrDoubleReference>>convertBytes: (Pharo-13) — replaced:
+doubleAt:bigEndian: → float64At:bigEndian: (always answers a
+BoxedFloat64; = with SmallFloat64 holds).
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrDoubleReference.extension.st                             | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/RemoteServiceReplication-Cuis/RsrDoubleReference.extension.st b/src/RemoteServiceReplication-Cuis/RsrDoubleReference.extension.st
+index 534b4d3..3bb6377 100644
+--- a/src/RemoteServiceReplication-Cuis/RsrDoubleReference.extension.st
++++ b/src/RemoteServiceReplication-Cuis/RsrDoubleReference.extension.st
+@@ -4,7 +4,7 @@ Extension { #name : 'RsrDoubleReference' }
+ RsrDoubleReference >> convertBytes: bytes [
+ 
+ 	^bytes
+-		doubleAt: 1
++		float64At: 1
+ 		bigEndian: true
+ ]
+ 
+-- 
+2.53.0.windows.1
+

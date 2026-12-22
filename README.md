@@ -127,3 +127,10 @@ the port.
 
 MIT (see `LICENSE`). RemoteServiceReplication is Copyright (c) 2017-2024 GemTalk Systems, under the MIT
 license; the port is Copyright (c) 2026 Andros.
+
+## Maintenance
+
+The Cuis port is a patch series on top of upstream. Each series is an immutable branch named after the upstream commit it sits on (`cuis-0f71aca` today); `cuis` is a moving pointer to the current series.
+When upstream moves, a new series is created by rebasing the current one onto the new base (never by merging), the `git range-diff` between the two series is saved under `cuis/doc/`, `cuis/pkg` is regenerated with Tonel-Pck, the tests run, and only then `cuis` moves.
+`cuis/patches/` is the same series as files (`git format-patch`, commits touching `src/` only): read them there if you prefer patches to branches; `git diff <base>..cuis -- src/` shows the whole change at once.
+The script that does this lives with the house tooling (`sync-upstream.sh`); it refuses to rewrite a named series.

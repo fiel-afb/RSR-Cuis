@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:33 -0300
+Subject: [PATCH 23/39] RsrDictionaryReference>>resolve: new instead of new:
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrDictionaryReference>>resolve: (Base) — replaced: Dictionary new:
+numEntries → Dictionary new (Cuis 7.8 Collection class>>new: signals
+error: 'can not be created with the #new: message'). Collection decoder.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrDictionaryReference.class.st                             | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/RemoteServiceReplication-Base/RsrDictionaryReference.class.st b/src/RemoteServiceReplication-Base/RsrDictionaryReference.class.st
+index 29faa81..e48f07a 100644
+--- a/src/RemoteServiceReplication-Base/RsrDictionaryReference.class.st
++++ b/src/RemoteServiceReplication-Base/RsrDictionaryReference.class.st
+@@ -60,7 +60,7 @@ RsrDictionaryReference >> resolve: aConnection [
+ 	| stream numEntries dictionary |
+ 	stream := ReadStream on: intermediate.
+ 	numEntries := intermediate size / 2.
+-	dictionary := Dictionary new: numEntries.
++	dictionary := Dictionary new.
+ 	numEntries
+ 		timesRepeat:
+ 			[dictionary
+-- 
+2.53.0.windows.1
+

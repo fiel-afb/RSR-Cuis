@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:34 -0300
+Subject: [PATCH 30/39] RsrSpeciesEquality>>testString: verify an accented
+ Latin-1 string
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrSpeciesEquality>>testString (RSR-Test) — added: verify: self
+latin1String ('café' in Latin-1). Precedent: on GemStone
+referenceClassFor: maps 9 text species to 2 References and
+decodeFromUTF8ToString answers the narrowest species — the species
+changes on the way back and the contract of verify: is `=`. No test
+covered accented Latin-1 text. latin1String is defined in RemoteServiceReplication-Test itself, dialect-neutral, so this test runs the same on every platform.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st b/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
+index 9872594..0c2f6a0 100644
+--- a/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
++++ b/src/RemoteServiceReplication-Test/RsrSpeciesEquality.class.st
+@@ -168,7 +168,8 @@ RsrSpeciesEquality >> testString [
+ 
+ 	self
+ 		verify: '';
+-		verify: 'string'
++		verify: 'string';
++		verify: self latin1String
+ ]
+ 
+ { #category : 'running' }
+-- 
+2.53.0.windows.1
+

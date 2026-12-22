@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:55:35 -0300
+Subject: [PATCH 39/39] RsrTestCase>>deny:equals: add assertion missing from
+ Cuis SUnit
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RsrTestCase>>deny:equals: (RSR-Platform-Test) — added: Cuis's SUnit
+has assert:equals: and deny:, not deny:equals:. Precedent: 4b94fd4
+(2019-08-15) «Added assertion selectors used for identity to RsrTestCase
+(as GemStone needs them.)» — assert:identicalTo:/deny:identicalTo: came
+into this class for the same reason. Makes
+testReturnAlsoUpdatesLocalService ×3 pass without touching the test.
+
+Upstream-precedent: 4b94fd4
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../RsrTestCase.class.st                                   | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/RemoteServiceReplication-Platform-Test/RsrTestCase.class.st b/src/RemoteServiceReplication-Platform-Test/RsrTestCase.class.st
+index 4c15b15..f96e7fc 100644
+--- a/src/RemoteServiceReplication-Platform-Test/RsrTestCase.class.st
++++ b/src/RemoteServiceReplication-Platform-Test/RsrTestCase.class.st
+@@ -34,6 +34,13 @@ RsrTestCase >> assumption: aString [
+ 	Perhaps some of the senders can be removed in the future."
+ ]
+ 
++{ #category : 'asserting' }
++RsrTestCase >> deny: anObject
++equals: bObject [
++
++	self deny: anObject = bObject
++]
++
+ { #category : 'asserting' }
+ RsrTestCase >> deny: anObject
+ identicalTo: bObject [
+-- 
+2.53.0.windows.1
+
