@@ -168,7 +168,8 @@ RsrSpeciesEquality >> testString [
 
 	self
 		verify: '';
-		verify: 'string'
+		verify: 'string';
+		verify: self latin1String
 ]
 
 { #category : 'running' }
