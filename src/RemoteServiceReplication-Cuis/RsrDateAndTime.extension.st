@@ -3,9 +3,7 @@ Extension { #name : 'RsrDateAndTime' }
 { #category : '*RemoteServiceReplication-Cuis' }
 RsrDateAndTime class >> fromMicroseconds: anInteger [
 
-	^DateAndTime
-		fromSeconds: (anInteger / 1000000) + self posixEpoch asSeconds
-		offset: 0
+	^self posixEpoch + (Duration seconds: anInteger / 1000000)
 ]
 
 { #category : '*RemoteServiceReplication-Cuis' }
