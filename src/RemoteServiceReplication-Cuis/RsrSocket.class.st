@@ -62,9 +62,8 @@ port: port [
 	[| address |
 	address := NetNameResolver addressForName: addressString.
 	nativeSocket
-		bindTo: address
-		port: port]
-			on: NameLookupFailure, PrimitiveFailed, InvalidSocketStatusException, SocketError
+		bindTo: ((SocketAddress fromOldByteAddress: address) port: port; yourself)]
+			on: NameLookupFailure, SocketPrimitiveFailed, InvalidSocketStatusException, NetworkError
 			do: [:ex | ex resignalAs: (RsrInvalidBind new messageText: ex messageText)]
 ]
 
