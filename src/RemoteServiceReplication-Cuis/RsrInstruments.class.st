@@ -20,10 +20,9 @@ label: aString [
 { #category : 'instrumenting' }
 RsrInstruments >> profile: aBlock
 label: aString [
+	"Cuis has no TimeProfiler; mirror GemStone's RsrScientist (no-op). MessageTally spyOn: is the native profiler if ever needed."
 
-	| result |
-	TimeProfiler onBlock: [result := aBlock value].
-	^result
+	^aBlock value
 ]
 
 { #category : 'instrumenting' }
