@@ -41,6 +41,18 @@ RsrSpeciesEquality >> basicExamples [
 	RsrDateAndTime fromMicroseconds: -1000000. "1969-12-31T23:59:59-00:00"}
 ]
 
+{ #category : 'accessing' }
+RsrSpeciesEquality >> latin1String [
+	"A Latin-1 text with an accented character ('café'), built character by character so as not to depend on the encoding of this file. The species may change on the way back (String -> DoubleByteString on GemStone, String -> UnicodeString on Cuis); equality is the contract of #verify:."
+
+	^(String new: 4)
+		at: 1 put: $c;
+		at: 2 put: $a;
+		at: 3 put: $f;
+		at: 4 put: (Character codePoint: 16rE9);
+		yourself
+]
+
 { #category : 'running' }
 RsrSpeciesEquality >> testArray [
 
