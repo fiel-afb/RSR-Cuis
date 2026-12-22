@@ -13,7 +13,7 @@ RsrProtocolDecoderV1 >> decodeServiceSnapshot: aStream [
 	sid := self decodeControlWord: aStream.
 	instVarCount := self decodeControlWord: aStream.
 	targetClassName := (self decodeReference: aStream) resolve: nil.
-	slots := OrderedCollection new: instVarCount.
+	slots := OrderedCollection new.
 	instVarCount timesRepeat: [slots add: (self decodeReference: aStream)].
 	
 	"This is an effort to duplicate old behavior and quirks.
