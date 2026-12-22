@@ -18,5 +18,5 @@ RsrGarbageCollector class >> maximumReclamation [
 	obj := nil.
 	Smalltalk garbageCollect.
 	Processor yield.
-	^(sema waitTimeoutMilliseconds: 10) not
+	^(sema waitTimeoutMSecs: 10) not
 ]
