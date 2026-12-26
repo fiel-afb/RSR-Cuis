@@ -3,6 +3,7 @@
 !provides: 'RSR-Cuis' 1 1!
 !requires: 'RSR-Base' 1 0 nil!
 !requires: 'Network-Kernel' 1 0 nil!
+!requires: 'SqueakCompatibility' 1 45 nil!
 SystemOrganization addCategory: #'RSR-Cuis'!
 
 

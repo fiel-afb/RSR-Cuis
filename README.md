@@ -30,16 +30,11 @@ Cuis must have the `Network-Kernel` package (it ships in `Packages/System`).
 RSR-Base requires `Announcements` (sibling repository): `Announcer`, `Announcement` and weak subscriptions on
 the Cuis event engine. Upstream declares Announcements as an external dependency too.
 
-RSR needs `BlockClosure>>cull:`, which the Cuis 7.8 kernel does not have. Load one of:
-
-- Cuis's own `SqueakCompatibility` — `CompatibilityPackages/SqueakCompatibility.pck.st` in the Cuis-Smalltalk-Dev repository at commit `f634172` (`provides 1 45`; not in the 7.8 release, and later commits use semver headers that Cuis 7.8 does not read); 37 new globals and one kernel override. Copy that one
-  file into a subdirectory of your Cuis project directory; do not clone Cuis-Smalltalk-Dev there (`Feature
-  require:` would find the HEAD copy)
-- or just that method: copy `BlockClosure>>cull:` verbatim from that package (stamp `bp 11/29/2014 17:29`)
-  into a small package of your own
-
-RSR-Cuis does not declare a requirement on either, so the choice is the installer's; loading nothing makes RSR
-fail at run time at the first `cull:`.
+RSR needs `BlockClosure>>cull:`, which the Cuis 7.8 kernel does not have. RSR-Cuis requires Cuis's own
+`SqueakCompatibility` (`provides 1 45`) for it: `CompatibilityPackages/SqueakCompatibility.pck.st` in the
+Cuis-Smalltalk-Dev repository at commit `f634172` (not in the 7.8 release; later commits use semver headers that
+Cuis 7.8 does not read). Copy that one file into a subdirectory of your Cuis project directory; do not clone
+Cuis-Smalltalk-Dev there (`Feature require:` would find the HEAD copy).
 
 No GemStone is needed to run RSR itself.
 
@@ -55,11 +50,10 @@ git clone https://github.com/fiel-afb/RSR-Cuis.git RSR-Cuis
 
 (branch `cuis` is the default branch of this repository)
 
-Start a Cuis image and execute, in a Workspace, in this order (the first line is the `cull:` provider of your
-choice; the last two are optional and load the tests):
+Start a Cuis image and execute, in a Workspace, in this order (the last two are optional and load the tests):
 
 ```smalltalk
-Feature require: 'SqueakCompatibility'.   "or your own cull: package"
+Feature require: 'SqueakCompatibility'.
 Feature require: 'RSR-Core'.
 Feature require: 'RSR-Test'.
 Feature require: 'RSR-Cuis-Test'.
@@ -69,16 +63,15 @@ The `requires` lines of the packages pull in the rest:
 
 ```
 RSR-Base           requires Announcements
-RSR-Cuis           requires RSR-Base, Network-Kernel
+RSR-Cuis           requires RSR-Base, Network-Kernel, SqueakCompatibility
 RSR-Core           requires RSR-Cuis
 RSR-Platform-Test  requires RSR-Core
 RSR-Test           requires RSR-Platform-Test
 RSR-Cuis-Test      requires RSR-Test
 ```
 
-so the load order is Network-Kernel, Announcements, the `cull:` provider, RSR-Base, RSR-Cuis, RSR-Core,
-RSR-Platform-Test, RSR-Test, RSR-Cuis-Test (the `cull:` provider only has to precede RSR-Base; the Workspace
-lines above load it first). It is the order of upstream's `BaselineOfRemoteServiceReplication` (platform
+so the load order is Network-Kernel, Announcements, SqueakCompatibility, RSR-Base, RSR-Cuis, RSR-Core,
+RSR-Platform-Test, RSR-Test, RSR-Cuis-Test. It is the order of upstream's `BaselineOfRemoteServiceReplication` (platform
 requires Base; Core requires platform), and the only one that works: Core subclasses and extends classes of
 the platform package.
 
